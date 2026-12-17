@@ -1,49 +1,48 @@
-# Streamlit Template for Data Visualizations
+# Olist Commerce Overview
 
-Welcome to the **Streamlit Template** repository! This template is designed to help you quickly create and deploy interactive data visualization apps using Streamlit.
+An interactive Streamlit dashboard for exploring Olist marketplace sales,
+product categories, customer reviews, and delivery performance.
 
-## Overview
+The dashboard is organized into Overview, Review insights, Customer segments,
+Sales outlook, Delivery, and Product quality tabs. The sidebar date and state
+filters apply across all tabs.
 
-This project provides a simple Streamlit application with multiple sections, main components are :
-- **GitHub Repo:** You need a GitHub repo that contains your application.
-- **requirements.txt:** Contains all packages (and their version) that you use in your project, e.g. `numpy==2.2.4`
-- **app.py:** The main Python file that contains your Streamlit code.
+## Run locally
 
-## Features
+```bash
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install -r requirements.txt
+streamlit run app.py
+```
 
-- **Modular Design:** The app is divided into multiple containers for clarity using `st.container()`
-- **Interactive Visualizations:** Easily display various types of visualizations.
-- **Quick Deployment:** Perfect as a starting point for more complex projects.
+Python 3.12 is used because the pinned `pyarrow` version does not support
+Python 3.13.
+The app expects the Olist CSV files in the repository's `data/` directory.
+Choose an order purchase-date range and customer state in the sidebar to filter
+the dashboard.
 
-## Getting Started
+## Metric definitions
 
-### Prerequisites
+- **Delivered sales:** sum of product item prices for orders marked delivered;
+  excludes freight and does not represent total payment value.
+- **Average order value:** delivered sales divided by delivered order count.
+- **Customer satisfaction:** mean 1–5-star review score and 5-star share.
+  NPS is not reported because the dataset does not contain 0–10
+  recommendation scores.
+- **Delivery performance:** delivered orders arriving after the estimated date
+  and average elapsed time from purchase to customer delivery.
+- **Review insights:** exploratory Portuguese comment-term counts grouped by
+  1–2-star and 4–5-star ratings; this is not an automated sentiment model.
+- **Customer segments:** rules-based RFM-style segments; these are not
+  machine-learning clusters. Missing reviews are compared with delivery and
+  sales measures but do not reveal customer sentiment or the reason for silence.
+- **Sales outlook:** a simple three-month moving-average baseline, not a
+  seasonality-aware forecasting model.
+- **Product quality:** category-level low-rating shares are a satisfaction
+  proxy, not evidence of product defects; delivery and service can also affect
+  reviews.
 
-- Python 3.7 or later
-- Pip
-
-### Installation
-
-1. **Run locally:**
-
-- Clone the repository (in order to have it on your computer)
-
-   ```bash
-   git clone https://github.com/yourusername/streamlit_da.git
-   cd streamlit_da
-
-- Use pip to install all pacakges in the requirements.txt
-
-  ```python
-  pip install -r requirements.txt
-
-- Run the following command inside the project directory :
-
-  ```bash
-  streamlit run app.py
-
-1. **Deploy using Streamlit Cloud:**
-  - Log in to Streamlit Community Cloud and link your GitHub repository.
-  - [Link text](https://streamlit.io/cloud)
-    - Create App -> Connect to GH
-    - Main file : is the same python file that contains your Streamlit code : "app.py"
+The app uses order-level joins for order metrics and item-level data for
+category sales, avoiding duplicated order totals when an order contains
+multiple items.
